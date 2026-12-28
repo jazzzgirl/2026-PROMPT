@@ -76,20 +76,24 @@ renderSideFollowups("healthFU", HEALTH_FU.concat(COMMON_FU));
 renderSideFollowups("analyzerFU", ANALYZER_FU.concat(COMMON_FU));
 
 /* ---------- 프롬프트 만들기 ---------- */
-/* 관리자 페이지에서 감춘 메뉴는 빼고 보여준다.
-   - 평소에는 js/menu-config.js의 MENU_HIDDEN을 따른다
-   - 관리자 페이지의 '미리보기'(index.html?preview)로 열면 관리자가 방금 고른 설정을 따른다 */
-(function applyMenuConfig(){
-  let hidden = (typeof MENU_HIDDEN !== "undefined") ? MENU_HIDDEN : [];
-  if(new URLSearchParams(location.search).has("preview")){
-    try{
-      const draft = JSON.parse(localStorage.getItem("prompt-admin-hidden") || "null");
-      if(Array.isArray(draft)) hidden = draft;
-    }catch(_){}
-  }
-  const visible = PRACTICE.filter(p => !hidden.includes(p.id));
-  if(visible.length) PRACTICE.splice(0, PRACTICE.length, ...visible);
-})();
+/* 메뉴 보이기/감추기
+   - 관리자 페이지에서 바꾼 설정을 구글 Apps Script(MENU_API)에서 읽어 와 바로 반영한다
+   - 마지막으로 받은 설정은 이 브라우저에 기억해 두었다가 다음 접속 때 먼저 쓴다 */
+const ALL_PRACTICE = PRACTICE.slice();
+const MENU_CACHE = "prompt-menu-hidden";
+const MENU_URL = (typeof MENU_API !== "undefined") ? String(MENU_API).trim() : "";
+let menuHidden = (typeof MENU_HIDDEN !== "undefined") ? MENU_HIDDEN.slice() : [];
+let menuCached = false;
+try{
+  const c = JSON.parse(localStorage.getItem(MENU_CACHE) || "null");
+  if(MENU_URL && Array.isArray(c)){ menuHidden = c; menuCached = true; }
+}catch(_){}
+function filterPractice(hidden){
+  const visible = ALL_PRACTICE.filter(p => !hidden.includes(p.id));
+  PRACTICE.splice(0, PRACTICE.length, ...(visible.length ? visible : ALL_PRACTICE));
+}
+filterPractice(menuHidden);
+
 const STORE = "prompt-builder-v2";
 let state = { tab: PRACTICE[0].id, drafts: {}, picks: {} };
 try{
@@ -501,6 +505,33 @@ document.getElementById("clearAll").addEventListener("click", () => {
 document.getElementById("copyBuilt").addEventListener("click", () => copy(toText(current())));
 
 selectTab(state.tab);
+
+/* 관리자 설정 실시간 반영: 처음 열 때, 이 탭으로 돌아올 때, 그리고 30초마다 확인한다 */
+function applyHidden(hidden){
+  if(!Array.isArray(hidden)) return;
+  try{ localStorage.setItem(MENU_CACHE, JSON.stringify(hidden)); }catch(_){}
+  const same = hidden.length === menuHidden.length && hidden.every(id => menuHidden.includes(id));
+  if(same) return;
+  menuHidden = hidden.slice();
+  filterPractice(menuHidden);
+  if(PRACTICE.some(p => p.id === state.tab)) renderTabs();
+  else selectTab(PRACTICE[0].id);
+}
+async function loadMenu(){
+  try{
+    const r = await fetch(MENU_URL + (MENU_URL.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache:"no-store" });
+    const d = await r.json();
+    if(d && d.ok) applyHidden(d.hidden);
+  }catch(_){}
+}
+if(MENU_URL){
+  const builderSec = document.getElementById("builder");
+  const done = () => builderSec.classList.remove("menu-loading");
+  if(!menuCached){ builderSec.classList.add("menu-loading"); setTimeout(done, 5000); }
+  loadMenu().finally(done);
+  setInterval(() => { if(!document.hidden) loadMenu(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) loadMenu(); });
+}
 
 /* ---------- 좁은 화면: 사이드바 메뉴 ---------- */
 const navEl = document.querySelector(".nav");

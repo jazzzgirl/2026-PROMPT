@@ -31,6 +31,10 @@
       <label for="pw" class="sr-only">비밀번호</label>
       <input type="password" id="pw" placeholder="비밀번호" required>
       <p class="login-msg" id="loginMsg" role="alert"></p>
+      <div class="setup-msg" id="setupMsg" hidden>
+        아직 설정 저장소가 연결되지 않았습니다.<br>
+        <code>js/menu-config.js</code>의 <code>MENU_API</code>에 구글 Apps Script 웹 앱 주소를 넣어 주세요.
+      </div>
       <button class="btn" type="submit">들어가기</button>
       <a class="back" href="index.html">← 프롬프트 사이트로 돌아가기</a>
     </form>
@@ -40,7 +44,7 @@
       <div class="admin-head">
         <div>
           <h1>프롬프트 만들기 메뉴 설정</h1>
-          <p class="lead">학생에게 보여줄 메뉴만 켜 두세요. 꺼 둔 메뉴는 '프롬프트 만들기'에서 보이지 않습니다.</p>
+          <p class="lead">학생에게 보여줄 메뉴만 켜 두세요. 토글을 바꾸면 바로 저장되고, 학생 화면에는 30초 안에 반영됩니다.</p>
         </div>
         <button class="btn ghost sm" id="logout" type="button">나가기</button>
       </div>
@@ -53,20 +57,7 @@
 
       <ul class="toggles" id="toggles"></ul>
 
-      <div class="apply">
-        <h2>설정을 학생 화면에 적용하기</h2>
-        <ol>
-          <li><b>미리보기</b>로 학생 화면이 어떻게 보이는지 확인합니다. (이 브라우저에서만 보입니다.)</li>
-          <li><b>설정 파일 내려받기</b>를 눌러 <code>menu-config.js</code> 파일을 받습니다.</li>
-          <li>깃허브 저장소의 <code>js</code> 폴더에 받은 파일을 올려 기존 파일을 바꿉니다. (Add file → Upload files → Commit changes)</li>
-          <li>1~2분 뒤 사이트를 새로고침하면 모든 학생 화면에 적용됩니다.</li>
-        </ol>
-        <div class="apply-btns">
-          <a class="btn ghost" id="preview" href="index.html?preview#builder" target="_blank" rel="noopener">미리보기</a>
-          <button class="btn" id="download" type="button">설정 파일 내려받기</button>
-        </div>
-        <p class="apply-note" id="diffNote"></p>
-      </div>
+      <p class="save-status" id="saveStatus" aria-live="polite"></p>
     </div>
 
   </div>
@@ -75,7 +66,7 @@
 
 <footer>
   <div class="wrap">
-    <strong>부산대학교 인공지능과 디지털 사고</strong>
+    <strong>인공지능과 디지털 사고</strong>
     <a class="admin-link" href="index.html">prof. 김지연</a>
   </div>
 </footer>
