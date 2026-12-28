@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>관리자 페이지</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="관리자 메뉴">
+  <div class="wrap">
+    <a href="index.html" class="brand" aria-label="PROMPT 처음으로">
+      <span data-k="p1">P</span><span data-k="r">R</span><span data-k="o">O</span><span data-k="m">M</span><span data-k="p2">P</span><span data-k="t">T</span>
+    </a>
+    <span class="exam-tag">관리자</span>
+  </div>
+</nav>
+
+<main>
+<section class="admin">
+  <div class="wrap">
+
+    <!-- 로그인 -->
+    <form class="login" id="login" autocomplete="off">
+      <h1>관리자 페이지</h1>
+      <p>비밀번호를 입력하세요.</p>
+      <label for="pw" class="sr-only">비밀번호</label>
+      <input type="password" id="pw" placeholder="비밀번호" required>
+      <p class="login-msg" id="loginMsg" role="alert"></p>
+      <button class="btn" type="submit">들어가기</button>
+      <a class="back" href="index.html">← 프롬프트 사이트로 돌아가기</a>
+    </form>
+
+    <!-- 메뉴 설정 -->
+    <div class="panel-admin" id="panel" hidden>
+      <div class="admin-head">
+        <div>
+          <h1>프롬프트 만들기 메뉴 설정</h1>
+          <p class="lead">학생에게 보여줄 메뉴만 켜 두세요. 꺼 둔 메뉴는 '프롬프트 만들기'에서 보이지 않습니다.</p>
+        </div>
+        <button class="btn ghost sm" id="logout" type="button">나가기</button>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn ghost" id="showAll" type="button">모두 보이기</button>
+        <button class="btn ghost" id="hideAll" type="button">모두 감추기</button>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+
+      <ul class="toggles" id="toggles"></ul>
+
+      <div class="apply">
+        <h2>설정을 학생 화면에 적용하기</h2>
+        <ol>
+          <li><b>미리보기</b>로 학생 화면이 어떻게 보이는지 확인합니다. (이 브라우저에서만 보입니다.)</li>
+          <li><b>설정 파일 내려받기</b>를 눌러 <code>menu-config.js</code> 파일을 받습니다.</li>
+          <li>깃허브 저장소의 <code>js</code> 폴더에 받은 파일을 올려 기존 파일을 바꿉니다. (Add file → Upload files → Commit changes)</li>
+          <li>1~2분 뒤 사이트를 새로고침하면 모든 학생 화면에 적용됩니다.</li>
+        </ol>
+        <div class="apply-btns">
+          <a class="btn ghost" id="preview" href="index.html?preview#builder" target="_blank" rel="noopener">미리보기</a>
+          <button class="btn" id="download" type="button">설정 파일 내려받기</button>
+        </div>
+        <p class="apply-note" id="diffNote"></p>
+      </div>
+    </div>
+
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong>부산대학교 인공지능과 디지털 사고</strong>
+    <a class="admin-link" href="index.html">prof. 김지연</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/menu-config.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

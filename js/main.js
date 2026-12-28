@@ -76,6 +76,20 @@ renderSideFollowups("healthFU", HEALTH_FU.concat(COMMON_FU));
 renderSideFollowups("analyzerFU", ANALYZER_FU.concat(COMMON_FU));
 
 /* ---------- 프롬프트 만들기 ---------- */
+/* 관리자 페이지에서 감춘 메뉴는 빼고 보여준다.
+   - 평소에는 js/menu-config.js의 MENU_HIDDEN을 따른다
+   - 관리자 페이지의 '미리보기'(index.html?preview)로 열면 관리자가 방금 고른 설정을 따른다 */
+(function applyMenuConfig(){
+  let hidden = (typeof MENU_HIDDEN !== "undefined") ? MENU_HIDDEN : [];
+  if(new URLSearchParams(location.search).has("preview")){
+    try{
+      const draft = JSON.parse(localStorage.getItem("prompt-admin-hidden") || "null");
+      if(Array.isArray(draft)) hidden = draft;
+    }catch(_){}
+  }
+  const visible = PRACTICE.filter(p => !hidden.includes(p.id));
+  if(visible.length) PRACTICE.splice(0, PRACTICE.length, ...visible);
+})();
 const STORE = "prompt-builder-v2";
 let state = { tab: PRACTICE[0].id, drafts: {}, picks: {} };
 try{
