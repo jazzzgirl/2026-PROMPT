@@ -110,6 +110,9 @@ const builtBody = document.getElementById("builtBody");
 const dots = document.getElementById("dots");
 const progressText = document.getElementById("progressText");
 const loadBtn = document.getElementById("loadExample");
+const mptBtn = document.getElementById("loadMPT");
+const MPT_KEYS = ["m", "p2", "t"];
+const hasMPT = p => !!p.example && MPT_KEYS.some(k => (p.example[k] || "").trim());
 const afterEl = document.getElementById("after");
 
 /* T 입력창 아래: 기능·조건에 따라 넣을 관점을 고르는 안내 */
@@ -163,6 +166,7 @@ function renderTask(){
   EL.forEach(e => { tas[e.k].placeholder = (p.ph && p.ph[e.k]) || e.ph; });
   loadBtn.hidden = !p.example;
   loadBtn.textContent = p.example ? `${p.name} 예시 넣기` : "";
+  mptBtn.hidden = !hasMPT(p);
 }
 
 /* 코드를 받은 다음에 할 일 (탭에 after가 있으면 그것을 쓴다) */
@@ -496,6 +500,14 @@ function replaceWith(newData, msg){
 loadBtn.addEventListener("click", () => {
   const p = practice();
   if(p.example) replaceWith(p.example, `${p.name} 예시를 넣었습니다. 자유롭게 고쳐 보세요`);
+});
+/* M·P·T만 넣기: 학생이 쓴 P·R·O는 그대로 두고, 예시의 M·P·T만 채운다 */
+mptBtn.addEventListener("click", () => {
+  const p = practice();
+  if(!hasMPT(p)) return;
+  const next = current();
+  MPT_KEYS.forEach(k => { if((p.example[k] || "").trim()) next[k] = p.example[k]; });
+  replaceWith(next, "예시의 M·P·T를 넣었습니다. P·R·O는 직접 써 보세요");
 });
 document.getElementById("clearAll").addEventListener("click", () => {
   if(!hasText(current())){ toast("지울 내용이 없습니다"); return; }
